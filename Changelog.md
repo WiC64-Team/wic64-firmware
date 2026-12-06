@@ -1,3 +1,13 @@
+## Version 2.1.2
+
+- TCP: Increased TCP receive window from 5744 to 23040 bytes (16 segments)
+  - TCP_READ now delivers nearly full 8 KB chunks per request, raising
+    sustained throughput from ~21 KB/s to ~33 KB/s and making it stable
+  - Internal lwIP setting only, commands and data sent to the C64 are unchanged
+
+- HttpClient: Added firmware origin to the User-Agent
+  - Requests now identify as "WiC64/wic64.net/<version>"
+
 ## Version 2.1.0
 
 - Protocols: Fixed bug in parsing extended protocol request header
