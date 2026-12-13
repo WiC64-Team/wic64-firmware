@@ -2,6 +2,7 @@
 #define WIC64_WEBSERVER_H
 
 #include "wic64.h"
+#include "freertos/stream_buffer.h"
 
 // Relative path required to build on windows, which does not support
 // case-sensitive filenames
@@ -26,6 +27,12 @@ namespace WiC64 {
 
             static void request(void);
             static void wifi(void);
+            static void streamLog(void);
+            static void viewLog(void);
+
+            static bool setLoglevel(String level);
+            static int logVprintf(const char *format, va_list args);
+            static void logStreamTask(void*);
 
             static void disconnectTask(void*);
             static void factoryResetTask(void*);
