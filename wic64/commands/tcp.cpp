@@ -85,7 +85,13 @@ namespace WiC64 {
 
         else if (id() == WIC64_CMD_TCP_READ) {
             if (tcpClient->connected()) {
-                if ((size = tcpClient->read(response()->data())) > -1) {
+                // optional payload: maximum number of bytes to read (16 bit LE)
+                Data* payload = request()->payload();
+                uint16_t max = payload->size() == 2
+                    ? payload->data()[0] | (payload->data()[1] << 8)
+                    : 0;
+
+                if ((size = tcpClient->read(response()->data(), max)) > -1) {
                     response()->size(size);
                 }
             } else {

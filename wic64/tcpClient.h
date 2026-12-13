@@ -19,6 +19,7 @@ namespace WiC64 {
             // read returns the same data again instead of losing it.
             uint8_t* m_unconfirmed;
             int32_t m_unconfirmed_size = 0;
+            int32_t m_unconfirmed_sent = 0; // part of it sent by the last read
 
         public:
             TcpClient();
@@ -26,7 +27,7 @@ namespace WiC64 {
             const char* host(void) { return m_host.c_str(); }
             int open(const char* host, const uint16_t port);
             int32_t available(void);
-            int64_t read(uint8_t* data);
+            int64_t read(uint8_t* data, uint16_t max = MAX_READ_CHUNK_SIZE);
             void confirmRead(void);
             int32_t write(Data* data);
             int32_t write(uint8_t* data, uint32_t size);

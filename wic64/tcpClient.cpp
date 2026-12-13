@@ -40,6 +40,7 @@ namespace WiC64 {
     int TcpClient::open(const char* host, const uint16_t port) {
         bool connected = false;
         m_unconfirmed_size = 0;
+        m_unconfirmed_sent = 0;
 
         if (m_client.connected()) {
             ESP_LOGW(TAG, "Closing previously opened connection");
@@ -62,29 +63,42 @@ namespace WiC64 {
         return m_unconfirmed_size + m_client.available();
     }
 
-    int64_t TcpClient::read(uint8_t* data) {
+    int64_t TcpClient::read(uint8_t* data, uint16_t max) {
         int64_t read = -1;
 
+        if (max == 0 || max > MAX_READ_CHUNK_SIZE) {
+            max = MAX_READ_CHUNK_SIZE;
+        }
+
         if (m_unconfirmed_size > 0) {
-            ESP_LOGW(TAG, "Sending the %d bytes of the last read again", m_unconfirmed_size);
-            memcpy(data, m_unconfirmed, m_unconfirmed_size);
-            return m_unconfirmed_size;
+            m_unconfirmed_sent = m_unconfirmed_size < max ? m_unconfirmed_size : max;
+            ESP_LOGW(TAG, "Sending %d bytes of the last read again", m_unconfirmed_sent);
+            memcpy(data, m_unconfirmed, m_unconfirmed_sent);
+            return m_unconfirmed_sent;
         }
 
         if (m_client.available()) {
-            read = m_client.read(data, MAX_READ_CHUNK_SIZE);
+            read = m_client.read(data, max);
             ESP_LOGI(TAG, "Read %lld bytes", read);
 
             if (read > 0) {
                 memcpy(m_unconfirmed, data, read);
                 m_unconfirmed_size = read;
+                m_unconfirmed_sent = read;
             }
         }
         return read;
     }
 
     void TcpClient::confirmRead(void) {
-        m_unconfirmed_size = 0;
+        // a repeated read may have sent only a part of the unconfirmed data
+        m_unconfirmed_size -= m_unconfirmed_sent;
+        if (m_unconfirmed_size > 0) {
+            memmove(m_unconfirmed, m_unconfirmed + m_unconfirmed_sent, m_unconfirmed_size);
+        } else {
+            m_unconfirmed_size = 0;
+        }
+        m_unconfirmed_sent = 0;
     }
 
     int32_t TcpClient::write(Data *data) {
@@ -114,6 +128,7 @@ namespace WiC64 {
     void TcpClient::close(void) {
         ESP_LOGI(TAG, "Closing connection");
         m_unconfirmed_size = 0;
+        m_unconfirmed_sent = 0;
         m_client.stop();
     }
 }
