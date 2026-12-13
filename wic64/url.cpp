@@ -1,6 +1,7 @@
 #include "url.h"
 #include "connection.h"
 #include "settings.h"
+#include "auth.h"
 
 namespace WiC64 {
     const char* Url::TAG = "URL";
@@ -53,7 +54,7 @@ namespace WiC64 {
         replace(" ", "");
     }
 
-    void Url::expand() {
+    bool Url::expand(const char** error) {
         if (indexOf("%ser") != -1) {
             ESP_LOGI(TAG, "Replacing \"%%ser\" with configured server in URL");
             replace("%ser", settings->server());
@@ -71,5 +72,24 @@ namespace WiC64 {
             mac.replace(":", "");
             replace("%mac", mac + settings->securityToken());
         }
+
+        // Must come last, the host is only final after the replacements above
+        if (indexOf("%auth") != -1) {
+            char host[Auth::MAX_HOST_LENGTH + 1];
+            char assertion[Auth::ASSERTION_LENGTH + 1];
+
+            if (!Auth::hostFromUrl(c_str(), host)) {
+                *error = "Malformed URL";
+                return false;
+            }
+
+            if (!Auth::assertion(host, assertion, error)) {
+                return false;
+            }
+
+            ESP_LOGI(TAG, "Replacing \"%%auth\" with assertion for %s in URL", host);
+            replace("%auth", assertion);
+        }
+        return true;
     }
 }

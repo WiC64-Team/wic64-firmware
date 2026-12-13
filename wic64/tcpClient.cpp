@@ -47,6 +47,7 @@ namespace WiC64 {
         }
 
         connected = m_client.connect(host, port, 5000);
+        m_host = connected ? host : "";
 
         ESP_LOG_LEVEL((connected ? ESP_LOG_INFO : ESP_LOG_ERROR), TAG,
             "%s connection to %s on port %d",

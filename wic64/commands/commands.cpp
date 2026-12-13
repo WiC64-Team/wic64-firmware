@@ -13,6 +13,7 @@
 #include "time.h"
 #include "timezone.h"
 #include "tcp.h"
+#include "getAuth.h"
 #include "test.h"
 #include "update.h"
 #include "reboot.h"
@@ -48,6 +49,8 @@ namespace WiC64 {
         WIC64_COMMAND(WIC64_CMD_TCP_READ,       Tcp),
         WIC64_COMMAND(WIC64_CMD_TCP_WRITE,      Tcp),
         WIC64_COMMAND(WIC64_CMD_TCP_CLOSE,      Tcp),
+
+        WIC64_COMMAND(WIC64_CMD_GET_AUTH, GetAuth),
 
         WIC64_COMMAND(WIC64_CMD_GET_SERVER, Server),
         WIC64_COMMAND(WIC64_CMD_SET_SERVER, Server),

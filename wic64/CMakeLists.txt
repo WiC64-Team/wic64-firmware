@@ -10,6 +10,7 @@ idf_component_register(
     SRCS "service.cpp"
     SRCS "data.cpp"
     SRCS "url.cpp"
+    SRCS "auth.cpp"
     SRCS "request.cpp"
     SRCS "protocol.cpp"
     SRCS "protocols/legacy.cpp"
@@ -31,6 +32,7 @@ idf_component_register(
     SRCS "commands/rssi.cpp"
     SRCS "commands/mac.cpp"
     SRCS "commands/tcp.cpp"
+    SRCS "commands/getAuth.cpp"
     SRCS "commands/test.cpp"
     SRCS "commands/update.cpp"
     SRCS "commands/reboot.cpp"
@@ -53,6 +55,7 @@ idf_component_register(
     REQUIRES "wic64"
     REQUIRES "esp-tls" # needs to be included *before* arduino, else arduino hijacks esp_tls.h
     REQUIRES "arduino"
+    REQUIRES "nghttp" # http_parser.h, used by esp_http_client
     REQUIRES "Adafruit-GFX-Library"
     REQUIRES "Adafruit_BusIO"
     REQUIRES "Adafruit_SSD1306"

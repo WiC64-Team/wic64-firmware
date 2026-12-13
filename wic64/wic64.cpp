@@ -25,6 +25,8 @@
 #include "commands/time.h"
 #include "commands/timezone.h"
 #include "commands/tcp.h"
+#include "commands/getAuth.h"
+#include "auth.h"
 #include "commands/update.h"
 #include "commands/reboot.h"
 #include "commands/deprecated.h"
@@ -148,5 +150,7 @@ namespace WiC64 {
         esp_log_level_set(Undefined::TAG, loglevel);
         esp_log_level_set(Status::TAG, loglevel);
         esp_log_level_set(Timeout::TAG, loglevel);
+        esp_log_level_set(GetAuth::TAG, loglevel);
+        esp_log_level_set(Auth::TAG, loglevel);
     }
 }

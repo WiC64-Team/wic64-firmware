@@ -34,6 +34,33 @@ namespace WiC64 {
         }
     }
 
+    String Settings::authKey(void) {
+        return m_preferences.isKey(AUTH_KEY_KEY)
+            ? string(AUTH_KEY_KEY)
+            : String();
+    }
+
+    int32_t Settings::authUser(void) {
+        return m_preferences.isKey(AUTH_USER_KEY)
+            ? int32(AUTH_USER_KEY)
+            : 0;
+    }
+
+    String Settings::authHost(void) {
+        return m_preferences.isKey(AUTH_HOST_KEY)
+            ? string(AUTH_HOST_KEY)
+            : String();
+    }
+
+    void Settings::auth(const String& key, int32_t user, const String& host) {
+        // The auth key is written directly, string() would log it
+        if (m_preferences.getString(AUTH_KEY_KEY) != key) {
+            m_preferences.putString(AUTH_KEY_KEY, key);
+        }
+        int32(AUTH_USER_KEY, user);
+        string(AUTH_HOST_KEY, host);
+    }
+
     String Settings::server(void) {
         if (!m_preferences.isKey(SERVER_KEY) || string(SERVER_KEY).isEmpty()) {
             return DEFAULT_SERVER;

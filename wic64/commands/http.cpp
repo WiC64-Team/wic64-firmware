@@ -49,6 +49,7 @@ namespace WiC64 {
     }
 
     void Http::get(void) {
+        const char* message;
         m_url = String(request()->payload()->c_str());
 
         ESP_LOGD(TAG, "Received URL [%s]", m_url.c_str());
@@ -57,20 +58,33 @@ namespace WiC64 {
             m_url.encode(request()->payload());
         }
         m_url.sanitize();
-        m_url.expand();
+
+        if (!m_url.expand(&message)) {
+            ESP_LOGE(TAG, "Can't send HTTP request: %s", message);
+            error(CLIENT_ERROR, message, "!0");
+            responseReady();
+            return;
+        }
 
         ESP_LOGI(TAG, "Fetching URL [%s]", m_url.c_str());
         httpClient->get(this, m_url); // client will call responseReady()
     }
 
     void Http::postUrl() {
+        const char* message;
         Data* payload = request()->payload();
         m_url = String(payload->data(), payload->size());
 
         ESP_LOGD(TAG, "Received POST URL [%s]", m_url.c_str());
 
         m_url.sanitize();
-        m_url.expand();
+
+        if (!m_url.expand(&message)) {
+            ESP_LOGE(TAG, "Can't set POST URL: %s", message);
+            error(CLIENT_ERROR, message, "!0");
+            responseReady();
+            return;
+        }
 
         ESP_LOGI(TAG, "Setting POST URL [%s]", m_url.c_str());
 

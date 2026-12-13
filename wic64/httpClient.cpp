@@ -2,6 +2,7 @@
 #include "httpClient.h"
 #include "utilities.h"
 #include "settings.h"
+#include "auth.h"
 
 #include "esp_log.h"
 #include "nvs_flash.h"
@@ -43,6 +44,7 @@ namespace WiC64 {
 
             case HTTP_EVENT_HEADER_SENT:
                 ESP_LOGV(TAG, "HTTP_EVENT_HEADER_SENT");
+                Auth::onHttpRequestSent();
                 break;
 
             case HTTP_EVENT_ON_HEADER:
@@ -57,6 +59,8 @@ namespace WiC64 {
                 if (strcmp(event->header_key, "WiC64-Security-Token") == 0) {
                     settings->securityToken(event->header_value);
                 }
+
+                Auth::onHttpHeader(event->client, event->header_key, event->header_value);
                 break;
 
             case HTTP_EVENT_ON_DATA:

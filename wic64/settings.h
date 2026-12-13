@@ -33,6 +33,9 @@ namespace WiC64 {
             const char* USERPORT_DISCONNECTED_KEY = "killswitch";
             const char* REBOOTING_KEY = "rebooting";
             const char* PASSPHRASE_LENGTH_KEY = "passlen";
+            const char* AUTH_KEY_KEY = "authkey";
+            const char* AUTH_USER_KEY = "authuser";
+            const char* AUTH_HOST_KEY = "authhost";
 
         public:
             Settings();
@@ -42,6 +45,11 @@ namespace WiC64 {
 
             String securityToken(void);
             void securityToken(const String& value);
+
+            String authKey(void);
+            int32_t authUser(void);
+            String authHost(void);
+            void auth(const String& key, int32_t user, const String& host);
 
             String server(void);
             void server(const String& value);

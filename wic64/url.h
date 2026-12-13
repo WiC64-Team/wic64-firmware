@@ -16,6 +16,6 @@ namespace WiC64 {
 
             void encode(Data* data);
             void sanitize();
-            void expand();
+            bool expand(const char** error);
     };
 }

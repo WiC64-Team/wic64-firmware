@@ -11,6 +11,7 @@ namespace WiC64 {
 
         private:
             WiFiClient m_client;
+            String m_host;
             static const uint16_t MAX_READ_CHUNK_SIZE = 8192;
 
             // What the last read took from the connection, until the C64
@@ -22,6 +23,7 @@ namespace WiC64 {
         public:
             TcpClient();
             bool connected(void);
+            const char* host(void) { return m_host.c_str(); }
             int open(const char* host, const uint16_t port);
             int32_t available(void);
             int64_t read(uint8_t* data);
