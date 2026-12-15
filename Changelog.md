@@ -1,3 +1,35 @@
+## Version 2.2.0
+
+**A note for developers of alternative firmwares and emulators:** 2.2.0
+introduces a new way of authenticating users. Servers will rely on it for every
+device that reports firmware 2.2.0 or later. You're very welcome to implement
+it in your own project, and we're happy to help. Please only report 2.2.0 or
+later once authentication works, otherwise your users will run into login
+problems that are hard to track down.
+
+- Commands: Added user authentication for third party servers to improve security.
+  - wic64.net stores an auth key on the WiC64 via the response headers
+    WiC64-Auth-Key and WiC64-Auth-User. The key never leaves the WiC64.
+  - The first host sending the headers is pinned. Only the pinned host may
+    replace the key afterwards, via HTTPS, or via HTTP if it is a private
+    IPv4 address. A factory reset clears key, user and pin.
+  - `%auth` in URLs of HTTP requests is replaced by a short-lived assertion
+    bound to the host of the URL
+  - New command WIC64_GET_AUTH ($33) returns an assertion bound to the host of
+    the open TCP connection
+  - Servers verify assertions at https://wic64.net/api/auth/v1/verify/ for
+    their own hostname, an assertion is useless at any other server
+
+- Commands: WIC64_TCP_READ accepts an optional maximum number of bytes
+  - Two byte payload (little-endian), so that data can be read into a small
+    buffer without losing anything. Without payload, up to 8192 bytes are
+    read as before.
+
+- Webserver: Added streaming of the firmware log
+  - `http://<ip>/logviewer` shows the log in the browser, `curl -N
+    http://<ip>/log?level=INFO` streams it to a terminal
+  - `level` sets the log level when a client connects
+
 ## Version 2.1.2
 
 - TCP: Increased TCP receive window from 5744 to 23040 bytes (16 segments)
