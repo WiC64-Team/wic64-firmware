@@ -1,3 +1,16 @@
+## Version 2.2.1
+
+- Userport: Fixed lost handshakes causing occasional transfer timeouts
+  - The handshake pulse on FLAG2 is now sent inside a critical section, so it
+    always lasts exactly 5us. Before, the task sending it could be preempted
+    while FLAG2 was low, stretching the pulse to more than a millisecond.
+  - If the C64 already answered with PC2 during the stretched pulse, the
+    handshake for the first byte of the response was sent while FLAG2 was
+    still low. The C64 never saw a falling edge, both sides waited for each
+    other and the transfer timed out ("Sent 0 of 3 bytes"), seen as stalls of
+    several seconds in programs sending frequent requests.
+  - Protocol, commands and timing are unchanged
+
 ## Version 2.2.0
 
 **A note for developers of alternative firmwares and emulators:** 2.2.0

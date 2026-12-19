@@ -148,10 +148,23 @@ namespace WiC64 {
         ESP_LOGV(TAG, "Port set to output");
     }
 
+    // The handshake pulse must not be interrupted. If the code sending it is
+    // preempted while FLAG2 is low, the line stays low for the duration of
+    // the preemption. If the C64 already answers with PC2 during that time,
+    // the transfer is started from the userport task on the other core and
+    // the handshake for the first byte is sent while FLAG2 is still low, so
+    // the C64 never sees a falling edge and both sides wait for each other
+    // until the transfer times out. Inside the critical section the pulse
+    // always takes exactly 5us, and the spinlock keeps pulses from both cores
+    // from overlapping. A PC2 signal arriving meanwhile is handled afterwards.
+    static portMUX_TYPE handshakeMutex = portMUX_INITIALIZER_UNLOCKED;
+
     inline void Userport::sendHandshakeSignal() {
+        portENTER_CRITICAL_SAFE(&handshakeMutex);
         SET_LOW(HANDSHAKE_LINE_ESP_TO_C64);
         esp_rom_delay_us(5);
         SET_HIGH(HANDSHAKE_LINE_ESP_TO_C64);
+        portEXIT_CRITICAL_SAFE(&handshakeMutex);
     }
 
     inline void Userport::readByte(uint8_t *byte) {
