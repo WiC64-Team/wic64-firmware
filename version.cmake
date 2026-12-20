@@ -1,37 +1,63 @@
-execute_process(COMMAND git describe --tag --dirty
-    OUTPUT_VARIABLE VERSION_STRING
-    ERROR_QUIET)
+# Derives the firmware version from the latest release tag (MAJOR.MINOR.PATCH)
+# and the number of commits since that tag:
+#
+#   on the tag 2.2.1                 -> 2.2.1
+#   4 commits after the tag 2.2.1    -> 2.2.1-4
+#   uncommitted changes              -> 2.2.1-4-dirty
+#
+# Local builds (outside GitHub Actions) also carry the commit hash:
+#
+#   2.2.1-gabc1234, 2.2.1-4-gabc1234, 2.2.1-4-gabc1234-dirty
+#
+# Old devel tags such as 2.1.0-1 are ignored.
 
-execute_process(COMMAND git describe --tags
-    OUTPUT_VARIABLE VERSION_FROM_TAG)
+execute_process(
+    COMMAND git describe --tags --long --dirty
+            --match "[0-9]*.[0-9]*.[0-9]*" --exclude "*-*"
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    OUTPUT_VARIABLE VERSION_DESCRIBE
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    RESULT_VARIABLE VERSION_DESCRIBE_RESULT
+    ERROR_VARIABLE VERSION_DESCRIBE_ERROR
+    ERROR_STRIP_TRAILING_WHITESPACE)
 
-string(REGEX MATCHALL [0-9]+ VERSION_AS_LIST "${VERSION_FROM_TAG}")
-
-list(GET VERSION_AS_LIST 0 VERSION_MAJOR)
-list(GET VERSION_AS_LIST 1 VERSION_MINOR)
-list(GET VERSION_AS_LIST 2 VERSION_PATCH)
-
-set(VERSION_DEVEL "0")
-list(LENGTH VERSION_AS_LIST VERSION_AS_LIST_LENGTH)
-
-if(VERSION_AS_LIST_LENGTH GREATER_EQUAL 4)
-    list(GET VERSION_AS_LIST 3 VERSION_DEVEL)
+if(NOT VERSION_DESCRIBE_RESULT EQUAL 0 OR
+   NOT VERSION_DESCRIBE MATCHES "^([0-9]+)\\.([0-9]+)\\.([0-9]+)-([0-9]+)-(g[0-9a-f]+)(-dirty)?$")
+    message(FATAL_ERROR
+        "Unable to derive the firmware version from git (got '${VERSION_DESCRIBE}' ${VERSION_DESCRIBE_ERROR}). "
+        "Make sure the release tags are available, e.g. 'git fetch --tags', "
+        "and the clone is not shallow.")
 endif()
 
-string(STRIP "${VERSION_MAJOR}" VERSION_MAJOR)
-string(STRIP "${VERSION_MINOR}" VERSION_MINOR)
-string(STRIP "${VERSION_PATCH}" VERSION_PATCH)
-string(STRIP "${VERSION_DEVEL}" VERSION_DEVEL)
-string(STRIP "${VERSION_STRING}" VERSION_STRING)
+set(VERSION_MAJOR "${CMAKE_MATCH_1}")
+set(VERSION_MINOR "${CMAKE_MATCH_2}")
+set(VERSION_PATCH "${CMAKE_MATCH_3}")
+set(VERSION_COMMITS "${CMAKE_MATCH_4}")
+set(VERSION_HASH "${CMAKE_MATCH_5}")
+set(VERSION_DIRTY "${CMAKE_MATCH_6}")
 
 string(JOIN "." VERSION_SHORT_STRING
     "${VERSION_MAJOR}"
     "${VERSION_MINOR}"
     "${VERSION_PATCH}")
 
-if(NOT VERSION_DEVEL STREQUAL "0")
-    string(CONCAT VERSION_SHORT_STRING "${VERSION_SHORT_STRING}" "-${VERSION_DEVEL}")
+if(NOT VERSION_COMMITS EQUAL 0)
+    string(APPEND VERSION_SHORT_STRING "-${VERSION_COMMITS}")
 endif()
+
+if(DEFINED ENV{GITHUB_ACTIONS})
+    set(VERSION_STRING "${VERSION_SHORT_STRING}${VERSION_DIRTY}")
+else()
+    set(VERSION_STRING "${VERSION_SHORT_STRING}-${VERSION_HASH}${VERSION_DIRTY}")
+endif()
+
+# The C64 receives the commit count as a single byte
+set(VERSION_DEVEL "${VERSION_COMMITS}")
+if(VERSION_DEVEL GREATER 255)
+    set(VERSION_DEVEL 255)
+endif()
+
+message(STATUS "Firmware version: ${VERSION_STRING}")
 
 set(VERSION "#ifndef WIC64_GENERATED_VERSION_H
 #define WIC64_GENERATED_VERSION_H
