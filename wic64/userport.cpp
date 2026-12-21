@@ -425,7 +425,17 @@ namespace WiC64 {
         }
 
         else if (userport->transferType == TRANSFER_TYPE_NONE) {
-            userport->post(USERPORT_REQUEST_INITIATED);
+            // A request always starts with PA2 high: the C64 sets it before
+            // writing the protocol id. With PA2 still low, PC2 comes from the
+            // C64 reading the last byte of the previous response after the
+            // final handshake, and must not be taken for a new request.
+            // Otherwise the event is handled late, possibly after the C64 has
+            // already switched to output for its next request, and the stale
+            // value in its port latch is read as protocol id ("Received
+            // unsupported protocol id 0x00").
+            if (IS_HIGH(DATA_DIRECTION_LINE)) {
+                userport->post(USERPORT_REQUEST_INITIATED);
+            }
         }
 
         else if (userport->transferType == TRANSFER_TYPE_RECEIVE_FULL ||
