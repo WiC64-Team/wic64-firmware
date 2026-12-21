@@ -7,3 +7,5 @@ sdkconfig.old
 **/*.prg
 log.*.txt
 
+dist
+.ccache

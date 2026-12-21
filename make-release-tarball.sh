@@ -1,9 +1,14 @@
 #!/bin/bash
-VERSION="$(git describe --tags --dirty)"
-DIR="../wic64-firmware-binaries-${VERSION}"
-TAR="${DIR}-${VERSION}"
+set -e
+
+# Output directory for the tarball, defaults to the parent directory
+OUTDIR="${OUTDIR:-..}"
 
 idf.py reconfigure build
+
+VERSION="$(sed -n 's/^#define WIC64_VERSION_STRING "\(.*\)"$/\1/p' generated-version.h)"
+NAME="wic64-firmware-binaries-${VERSION}"
+DIR="${OUTDIR}/${NAME}"
 
 mkdir -p "${DIR}"
 cp -v build/bootloader/bootloader.bin "${DIR}"
@@ -38,4 +43,4 @@ EOF
 
 echo "${README}" > "${DIR}/README.txt"
 
-tar vczf "${DIR}.tar.gz" "${DIR}" && rm -rf "${DIR}"
+tar vczf "${DIR}.tar.gz" -C "${OUTDIR}" "${NAME}" && rm -rf "${DIR}"
