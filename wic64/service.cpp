@@ -268,7 +268,10 @@ namespace WiC64 {
     void Service::sendQueuedResponseData(uint8_t *isSubsequentCall, uint32_t ignoreSize) {
         Data *response = service->command->response();
 
-        vTaskDelay(10);
+        // Yield to other tasks (e.g. the queueing task and the idle task feeding
+        // the task watchdog). One tick is sufficient for this; the former delay
+        // of 10 ticks added 10ms per queue item and limited queued transfer speed.
+        vTaskDelay(1);
 
         if (isSubsequentCall != NULL) {
             service->items_remaining--;
