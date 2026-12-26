@@ -10,7 +10,10 @@ namespace WiC64 {
     }
 
     void Version::execute(void) {
-        static uint8_t version[4] = {
+        // One byte larger than the four bytes sent, because Data::set() writes a
+        // terminating nullbyte after the data. Without it, the nullbyte ends up in
+        // whatever is placed behind this buffer (Http::TAG, garbling its log tag).
+        static uint8_t version[5] = {
             WIC64_VERSION_MAJOR,
             WIC64_VERSION_MINOR,
             WIC64_VERSION_PATCH,
